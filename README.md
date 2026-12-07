@@ -31,8 +31,3 @@
 * `icon.jpg` — ícone do aplicativo.
 
 ---
-
-## Deploy & Próximos Passos / Deployment & Next Steps
-
-* Hospedado via **GitHub** + **Vercel** para acesso via HTTPS e instalação como PWA.
-* Próximas etapas planejadas: refinamento visual/técnico e integração com **Firebase**.
