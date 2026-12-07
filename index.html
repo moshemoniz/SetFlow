@@ -305,6 +305,9 @@
     }
 
     body.live-mode .setup-area { display: none; }
+    body.live-mode .track-num,
+    body.live-mode .track-controls,
+    body.live-mode .transition-badge { display: none; }
     body.live-mode .track-title { font-size: 1.15rem; }
     body.live-mode .track-note { font-size: 0.95rem; color: #e4e4e7; }
   </style>
@@ -565,7 +568,6 @@
             <span class="pill pill-orange">${track.key}</span>
           </div>
           <div class="track-controls">
-            <button class="icon-btn" title="Played" onclick="togglePlayed(${track.id})">✓</button>
             <button class="icon-btn" title="Up" onclick="moveTrack(${idx}, -1)">↑</button>
             <button class="icon-btn" title="Down" onclick="moveTrack(${idx}, 1)">↓</button>
             <button class="icon-btn" title="Delete" onclick="deleteTrack(${track.id})">✕</button>
