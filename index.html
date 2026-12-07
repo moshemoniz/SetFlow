@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SetFlow</title>
+  <link rel="icon" type="image/jpeg" href="./icon.jpg" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#06b6d4" />
+  <style>
+    :root {
+      --bg-main: #09090b;
+      --bg-card: #18181b;
+      --bg-input: #111114;
+      --border: #27272a;
+      --text: #ffffff;
+      --muted: #a1a1aa;
+      --cyan: #06b6d4;
+      --cyan-bg: rgba(6, 182, 212, 0.14);
+      --orange: #f97316;
+      --orange-bg: rgba(249, 115, 22, 0.14);
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg-main);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      padding: 18px;
+    }
+
+    .container { max-width: 960px; margin: 0 auto; }
+
+    .install-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: linear-gradient(90deg, rgba(6, 182, 212, 0.16), rgba(249, 115, 22, 0.12));
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      border-radius: 14px;
+      padding: 10px 16px;
+      margin-bottom: 14px;
+      font-size: 0.85rem;
+      flex-wrap: wrap;
+    }
+    .install-banner strong { color: var(--cyan); }
+    .install-banner-actions { display: flex; align-items: center; gap: 8px; }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img {
+      width: 42px; height: 42px; border-radius: 10px;
+      object-fit: cover; border: 1px solid var(--border);
+    }
+    .brand-title { font-size: 1.15rem; font-weight: 700; }
+    .brand-tag { font-size: 0.78rem; color: var(--cyan); font-weight: 600; }
+
+    .actions-top { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border-radius: 10px;
+      font-weight: 600;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.98); }
+
+    .btn-outline {
+      background: var(--bg-input);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      font-size: 0.84rem;
+    }
+    .btn-cyan {
+      background: var(--cyan);
+      color: #041318;
+      border: none;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+    .btn-soft-cyan {
+      background: var(--cyan-bg);
+      color: var(--cyan);
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      padding: 8px 12px;
+      font-size: 0.84rem;
+    }
+    .btn-soft-orange {
+      background: var(--orange-bg);
+      color: var(--orange);
+      border: 1px solid rgba(249, 115, 22, 0.35);
+      padding: 8px 12px;
+      font-size: 0.84rem;
+    }
+
+    .layout-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 760px) {
+      .layout-grid { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .panel-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .panel-sub {
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-bottom: 14px;
+    }
+
+    .bpm-display {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .bpm-number {
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: var(--cyan);
+      line-height: 1;
+    }
+    .bpm-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .tap-btn {
+      width: 100%;
+      padding: 16px;
+      font-size: 1.05rem;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+
+    .tap-row { display: flex; gap: 8px; }
+    .tap-row button { flex: 1; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .full { grid-column: 1 / -1; }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    input, select {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--cyan);
+    }
+
+    .set-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .track-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .track-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .track-card.played {
+      background: #121215;
+      opacity: 0.52;
+      border-style: dashed;
+    }
+    .track-card.played .track-title {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .track-main { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 220px; }
+
+    .booth-check {
+      display: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 2px solid var(--cyan);
+      background: var(--bg-input);
+      color: #ffffff;
+      place-items: center;
+      font-size: 0.9rem;
+      font-weight: 900;
+      flex-shrink: 0;
+      padding: 0;
+    }
+    body.live-mode .booth-check { display: grid; }
+    .booth-check.checked {
+      background: #52525b;
+      border-color: #71717a;
+    }
+
+    .track-num {
+      width: 28px; height: 28px; border-radius: 8px;
+      background: var(--bg-input); border: 1px solid var(--border);
+      display: grid; place-items: center; font-size: 0.8rem; font-weight: 700; color: var(--muted);
+      flex-shrink: 0;
+    }
+    .track-title { font-weight: 700; font-size: 0.98rem; }
+    .track-note { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+
+    .track-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .pill {
+      font-size: 0.78rem; font-weight: 700;
+      padding: 4px 9px; border-radius: 8px;
+      background: var(--bg-input); border: 1px solid var(--border);
+    }
+    .pill-cyan { color: var(--cyan); border-color: rgba(6, 182, 212, 0.35); }
+    .pill-orange { color: var(--orange); border-color: rgba(249, 115, 22, 0.35); }
+
+    .track-controls { display: flex; gap: 4px; }
+    .icon-btn {
+      background: var(--bg-input);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 6px 9px;
+      font-size: 0.8rem;
+    }
+    .icon-btn:hover { color: var(--text); border-color: var(--cyan); }
+
+    .transition-badge {
+      align-self: center;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+    .match-ok { background: var(--green-bg); color: var(--green); border: 1px solid rgba(34, 197, 94, 0.35); }
+    .match-warn { background: var(--orange-bg); color: var(--orange); border: 1px solid rgba(249, 115, 22, 0.35); }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--muted);
+      background: var(--bg-card);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+    }
+
+    body.live-mode .setup-area { display: none; }
+    body.live-mode .track-title { font-size: 1.15rem; }
+    body.live-mode .track-note { font-size: 0.95rem; color: #e4e4e7; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="install-banner" id="installBanner">
+      <span id="installMsg">
+        <strong>App instalável:</strong> você pode baixar e instalar o SetFlow no celular ou computador pelo menu do navegador ("Instalar aplicativo" / "Adicionar à tela inicial").
+      </span>
+      <div class="install-banner-actions">
+        <button class="btn-soft-cyan" id="installAppBtn" type="button" style="display:none;">Instalar App</button>
+        <button class="btn-outline" id="closeBannerBtn" type="button" style="padding:4px 9px;">✕</button>
+      </div>
+    </div>
+
+    <header class="topbar">
+      <div class="brand">
+        <img src="./icon.jpg" alt="SetFlow Icon" />
+        <div>
+          <div class="brand-title">SetFlow</div>
+          <div class="brand-tag" id="tagline">DJ &amp; Host Setlist Studio</div>
+        </div>
+      </div>
+
+      <div class="actions-top">
+        <button class="btn-soft-orange" id="liveModeBtn" type="button">Modo Cabine</button>
+        <button class="btn-outline" id="demoBtn" type="button">Carregar Demo</button>
+        <button class="btn-soft-cyan" id="langToggle" type="button">EN-US</button>
+      </div>
+    </header>
+
+    <section class="layout-grid setup-area">
+      <!-- TAP TEMPO -->
+      <div class="panel">
+        <div class="panel-title">
+          <span id="tapTitle">Tap Tempo</span>
+          <span style="font-size:0.75rem;color:var(--muted)" id="tapHintKey">[Spacebar]</span>
+        </div>
+        <p class="panel-sub" id="tapSub">Bata no ritmo da música para medir o BPM.</p>
+
+        <div class="bpm-display">
+          <div class="bpm-number" id="bpmValue">--</div>
+          <div class="bpm-label">BPM</div>
+        </div>
+
+        <button class="btn-cyan tap-btn" id="tapBtn" type="button">TAP</button>
+
+        <div class="tap-row">
+          <button class="btn-outline" id="resetTapBtn" type="button">Zerar</button>
+          <button class="btn-soft-cyan" id="useBpmBtn" type="button">Usar BPM</button>
+        </div>
+      </div>
+
+      <!-- ADD TRACK -->
+      <div class="panel">
+        <div class="panel-title">
+          <span id="addTitle">Adicionar Faixa / Bloco</span>
+        </div>
+        <p class="panel-sub" id="addSub">Monte a sequência do seu set ou roteiro de fala.</p>
+
+        <form id="trackForm" class="form-grid">
+          <div class="full">
+            <label for="trackName" id="lblName">Música / Artista (ou Bloco)</label>
+            <input id="trackName" type="text" required placeholder="Ex: Benny Friedman - Ivri Anochi" />
+          </div>
+
+          <div>
+            <label for="trackBpm" id="lblBpm">BPM</label>
+            <input id="trackBpm" type="number" min="40" max="240" required placeholder="126" />
+          </div>
+
+          <div>
+            <label for="trackKey" id="lblKey">Tom (Camelot)</label>
+            <select id="trackKey">
+              <option value="8A">8A (Am)</option>
+              <option value="8B">8B (C)</option>
+              <option value="9A">9A (Em)</option>
+              <option value="9B">9B (G)</option>
+              <option value="10A">10A (Bm)</option>
+              <option value="10B">10B (D)</option>
+              <option value="11A">11A (F#m)</option>
+              <option value="11B">11B (A)</option>
+              <option value="12A">12A (Dbm)</option>
+              <option value="12B">12B (E)</option>
+              <option value="1A">1A (Abm)</option>
+              <option value="1B">1B (B)</option>
+              <option value="2A">2A (Ebm)</option>
+              <option value="2B">2B (F#)</option>
+              <option value="3A">3A (Bbm)</option>
+              <option value="3B">3B (Db)</option>
+              <option value="4A">4A (Fm)</option>
+              <option value="4B">4B (Ab)</option>
+              <option value="5A">5A (Cm)</option>
+              <option value="5B">5B (Eb)</option>
+              <option value="6A">6A (Gm)</option>
+              <option value="6B">6B (Bb)</option>
+              <option value="7A">7A (Dm)</option>
+              <option value="7B">7B (F)</option>
+            </select>
+          </div>
+
+          <div class="full">
+            <label for="trackNote" id="lblNote">Nota de Cue / Transição / Fala</label>
+            <input id="trackNote" type="text" placeholder="Ex: Entrar no compasso 16, cortar grave" />
+          </div>
+
+          <div class="full">
+            <button class="btn-cyan" style="width:100%" id="submitBtn" type="submit">+ Adicionar ao Set</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- SETLIST -->
+    <section>
+      <div class="set-header">
+        <h2 style="font-size:1.05rem" id="setlistHeading">Seu Setlist (0)</h2>
+        <div class="actions-top">
+          <button class="btn-outline" id="exportBtn" type="button">Exportar .TXT</button>
+          <button class="btn-outline" id="clearBtn" type="button">Limpar Tudo</button>
+        </div>
+      </div>
+
+      <div id="trackList" class="track-list"></div>
+    </section>
+  </div>
+
+  <script>
+    const i18n = {
+      "pt-BR": {
+        htmlLang: "pt-BR",
+        btnLang: "EN-US",
+        installHtml: `<strong>App instalável:</strong> você pode baixar e instalar o SetFlow no celular ou computador pelo menu do navegador ("Instalar aplicativo" / "Adicionar à tela inicial").`,
+        installBtn: "Instalar App",
+        tagline: "DJ & Host Setlist Studio",
+        liveOn: "Sair Modo Cabine",
+        liveOff: "Modo Cabine",
+        demoBtn: "Carregar Demo",
+        tapTitle: "Tap Tempo",
+        tapHintKey: "[Barra de Espaço]",
+        tapSub: "Bata no ritmo da música para medir o BPM.",
+        resetTap: "Zerar",
+        useBpm: "Usar BPM",
+        addTitle: "Adicionar Faixa / Bloco",
+        addSub: "Monte a sequência do seu set ou roteiro de fala.",
+        lblName: "Música / Artista (ou Bloco)",
+        phName: "Ex: Benny Friedman - Ivri Anochi",
+        lblBpm: "BPM",
+        lblKey: "Tom (Camelot)",
+        lblNote: "Nota de Cue / Transição / Fala",
+        phNote: "Ex: Entrar no compasso 16, cortar grave",
+        submitBtn: "+ Adicionar ao Set",
+        setlistHeading: (n) => `Seu Setlist (${n})`,
+        exportBtn: "Exportar .TXT",
+        clearBtn: "Limpar Tudo",
+        emptyState: "Nenhuma faixa ainda. Adicione acima ou clique em 'Carregar Demo'.",
+        smoothMix: (diff) => `Encaixe suave (${diff >= 0 ? "+" : ""}${diff} BPM • Harmônico)`,
+        warnMix: (diff) => `Atenção na virada (${diff >= 0 ? "+" : ""}${diff} BPM)`,
+        confirmClear: "Deseja apagar todas as faixas do setlist?"
+      },
+      "en-US": {
+        htmlLang: "en",
+        btnLang: "PT-BR",
+        installHtml: `<strong>Installable App:</strong> you can download and install SetFlow on your phone or computer via your browser menu ("Install app" / "Add to Home Screen").`,
+        installBtn: "Install App",
+        tagline: "DJ & Host Setlist Studio",
+        liveOn: "Exit Booth Mode",
+        liveOff: "Booth Mode",
+        demoBtn: "Load Demo",
+        tapTitle: "Tap Tempo",
+        tapHintKey: "[Spacebar]",
+        tapSub: "Tap along with the beat to measure BPM.",
+        resetTap: "Reset",
+        useBpm: "Use BPM",
+        addTitle: "Add Track / Cue Block",
+        addSub: "Build your DJ set order or show rundown.",
+        lblName: "Track / Artist (or Segment)",
+        phName: "e.g. Benny Friedman - Ivri Anochi",
+        lblBpm: "BPM",
+        lblKey: "Key (Camelot)",
+        lblNote: "Cue / Transition / Host Note",
+        phNote: "e.g. Mix in at bar 16, cut low-end",
+        submitBtn: "+ Add to Set",
+        setlistHeading: (n) => `Your Setlist (${n})`,
+        exportBtn: "Export .TXT",
+        clearBtn: "Clear All",
+        emptyState: "No tracks yet. Add one above or click 'Load Demo'.",
+        smoothMix: (diff) => `Smooth blend (${diff >= 0 ? "+" : ""}${diff} BPM • Harmonic)`,
+        warnMix: (diff) => `Watch transition (${diff >= 0 ? "+" : ""}${diff} BPM)`,
+        confirmClear: "Clear all tracks from your setlist?"
+      }
+    };
+
+    const demoTracks = [
+      { id: 1, name: "Abertura / Boas-vindas no Microfone", bpm: 124, key: "8A", note: "Saudação inicial + base instrumental suave", played: false },
+      { id: 2, name: "Benny Friedman - Ivri Anochi", bpm: 126, key: "8A", note: "Entrar na batida após 16 compassos, subir energia", played: false },
+      { id: 3, name: "Avraham Fried - Od Yishama (Club Remix)", bpm: 128, key: "9A", note: "Cortar grave na virada e soltar no refrão", played: false },
+      { id: 4, name: "Yaakov Shwekey - Vehi Sheamda (Dance Mix)", bpm: 130, key: "9B", note: "Echo out na faixa anterior antes da entrada vocal", played: false }
+    ];
+
+    let currentLang = localStorage.getItem("setflow_lang") || ((navigator.language || "").toLowerCase().startsWith("en") ? "en-US" : "pt-BR");
+    let tracks = JSON.parse(localStorage.getItem("setflow_tracks") || "[]");
+    let liveMode = false;
+    let deferredInstallPrompt = null;
+
+    // Tap tempo state
+    let tapTimes = [];
+    let currentBpm = null;
+
+    function saveTracks() {
+      localStorage.setItem("setflow_tracks", JSON.stringify(tracks));
+    }
+
+    function isHarmonic(k1, k2) {
+      if (!k1 || !k2) return false;
+      const num1 = parseInt(k1, 10), let1 = k1.slice(-1);
+      const num2 = parseInt(k2, 10), let2 = k2.slice(-1);
+      if (num1 === num2) return true; // Same or A<->B
+      if (let1 === let2) {
+        const diff = Math.abs(num1 - num2);
+        return diff === 1 || diff === 11;
+      }
+      return false;
+    }
+
+    function renderTracks() {
+      const t = i18n[currentLang];
+      const list = document.getElementById("trackList");
+      document.getElementById("setlistHeading").textContent = t.setlistHeading(tracks.length);
+
+      if (tracks.length === 0) {
+        list.innerHTML = `<div class="empty-state">${t.emptyState}</div>`;
+        return;
+      }
+
+      list.innerHTML = "";
+      tracks.forEach((track, idx) => {
+        const card = document.createElement("div");
+        card.className = "track-card" + (track.played ? " played" : "");
+        card.innerHTML = `
+          <div class="track-main">
+            <button
+              class="booth-check ${track.played ? "checked" : ""}"
+              type="button"
+              title="Concluída"
+              aria-label="Concluída"
+              onclick="togglePlayed(${track.id})"
+            >${track.played ? "✓" : ""}</button>
+            <div class="track-num">${idx + 1}</div>
+            <div>
+              <div class="track-title">${escapeHtml(track.name)}</div>
+              ${track.note ? `<div class="track-note">${escapeHtml(track.note)}</div>` : ""}
+            </div>
+          </div>
+          <div class="track-pills">
+            <span class="pill pill-cyan">${track.bpm} BPM</span>
+            <span class="pill pill-orange">${track.key}</span>
+          </div>
+          <div class="track-controls">
+            <button class="icon-btn" title="Played" onclick="togglePlayed(${track.id})">✓</button>
+            <button class="icon-btn" title="Up" onclick="moveTrack(${idx}, -1)">↑</button>
+            <button class="icon-btn" title="Down" onclick="moveTrack(${idx}, 1)">↓</button>
+            <button class="icon-btn" title="Delete" onclick="deleteTrack(${track.id})">✕</button>
+          </div>
+        `;
+        list.appendChild(card);
+
+        if (idx < tracks.length - 1 && !track.played && !tracks[idx + 1].played) {
+          const next = tracks[idx + 1];
+          const diff = next.bpm - track.bpm;
+          const pct = Math.abs(diff) / track.bpm;
+          const ok = pct <= 0.06 && isHarmonic(track.key, next.key);
+          const badge = document.createElement("div");
+          badge.className = "transition-badge " + (ok ? "match-ok" : "match-warn");
+          badge.textContent = ok ? t.smoothMix(diff) : t.warnMix(diff);
+          list.appendChild(badge);
+        }
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    window.togglePlayed = (id) => {
+      const idx = tracks.findIndex(tr => tr.id === id);
+      if (idx === -1) return;
+      const updated = { ...tracks[idx], played: !tracks[idx].played };
+      const remaining = tracks.filter(tr => tr.id !== id);
+      if (updated.played) {
+        tracks = [...remaining, updated];
+      } else {
+        const firstPlayedIdx = remaining.findIndex(tr => tr.played);
+        if (firstPlayedIdx === -1) {
+          tracks = [...remaining, updated];
+        } else {
+          remaining.splice(firstPlayedIdx, 0, updated);
+          tracks = remaining;
+        }
+      }
+      saveTracks(); renderTracks();
+    };
+
+    window.moveTrack = (idx, dir) => {
+      const target = idx + dir;
+      if (target < 0 || target >= tracks.length) return;
+      [tracks[idx], tracks[target]] = [tracks[target], tracks[idx]];
+      saveTracks(); renderTracks();
+    };
+
+    window.deleteTrack = (id) => {
+      tracks = tracks.filter(tr => tr.id !== id);
+      saveTracks(); renderTracks();
+    };
+
+    function registerTap() {
+      const now = Date.now();
+      if (tapTimes.length > 0 && now - tapTimes[tapTimes.length - 1] > 2500) {
+        tapTimes = [];
+      }
+      tapTimes.push(now);
+      if (tapTimes.length > 8) tapTimes.shift();
+
+      if (tapTimes.length >= 2) {
+        const intervals = [];
+        for (let i = 1; i < tapTimes.length; i++) {
+          intervals.push(tapTimes[i] - tapTimes[i - 1]);
+        }
+        const avgMs = intervals.reduce((a, b) => a + b, 0) / intervals.length;
+        currentBpm = Math.round(60000 / avgMs);
+        document.getElementById("bpmValue").textContent = currentBpm;
+      }
+    }
+
+    document.getElementById("tapBtn").addEventListener("click", registerTap);
+    document.getElementById("resetTapBtn").addEventListener("click", () => {
+      tapTimes = []; currentBpm = null;
+      document.getElementById("bpmValue").textContent = "--";
+    });
+    document.getElementById("useBpmBtn").addEventListener("click", () => {
+      if (currentBpm) document.getElementById("trackBpm").value = currentBpm;
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.code === "Space" && !["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) {
+        e.preventDefault();
+        registerTap();
+      }
+    });
+
+    document.getElementById("trackForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("trackName").value.trim();
+      const bpm = parseInt(document.getElementById("trackBpm").value, 10);
+      const key = document.getElementById("trackKey").value;
+      const note = document.getElementById("trackNote").value.trim();
+      if (!name || !bpm) return;
+
+      const newTrack = { id: Date.now(), name, bpm, key, note, played: false };
+      const firstPlayedIdx = tracks.findIndex(tr => tr.played);
+      if (firstPlayedIdx === -1) {
+        tracks.push(newTrack);
+      } else {
+        tracks.splice(firstPlayedIdx, 0, newTrack);
+      }
+      saveTracks();
+      renderTracks();
+      document.getElementById("trackName").value = "";
+      document.getElementById("trackNote").value = "";
+    });
+
+    document.getElementById("demoBtn").addEventListener("click", () => {
+      tracks = demoTracks.map((d, i) => ({ ...d, id: Date.now() + i }));
+      saveTracks(); renderTracks();
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      if (tracks.length === 0) return;
+      if (confirm(i18n[currentLang].confirmClear)) {
+        tracks = []; saveTracks(); renderTracks();
+      }
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      if (tracks.length === 0) return;
+      const lines = ["SETFLOW - SETLIST", "=================", ""];
+      tracks.forEach((tr, i) => {
+        lines.push(`${i + 1}. ${tr.name} [${tr.bpm} BPM | ${tr.key}]`);
+        if (tr.note) lines.push(`   Cue: ${tr.note}`);
+      });
+      const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "setflow-setlist.txt";
+      a.click();
+    });
+
+    document.getElementById("liveModeBtn").addEventListener("click", () => {
+      liveMode = !liveMode;
+      document.body.classList.toggle("live-mode", liveMode);
+      applyLanguage(currentLang);
+    });
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.getElementById("installAppBtn").style.display = "inline-block";
+    });
+
+    document.getElementById("installAppBtn").addEventListener("click", async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      document.getElementById("installAppBtn").style.display = "none";
+    });
+
+    document.getElementById("closeBannerBtn").addEventListener("click", () => {
+      document.getElementById("installBanner").style.display = "none";
+    });
+
+    function applyLanguage(lang) {
+      const t = i18n[lang] || i18n["pt-BR"];
+      currentLang = lang;
+      localStorage.setItem("setflow_lang", lang);
+      document.documentElement.lang = t.htmlLang;
+      document.getElementById("langToggle").textContent = t.btnLang;
+      document.getElementById("installMsg").innerHTML = t.installHtml;
+      document.getElementById("installAppBtn").textContent = t.installBtn;
+      document.getElementById("tagline").textContent = t.tagline;
+      document.getElementById("liveModeBtn").textContent = liveMode ? t.liveOn : t.liveOff;
+      document.getElementById("demoBtn").textContent = t.demoBtn;
+      document.getElementById("tapTitle").textContent = t.tapTitle;
+      document.getElementById("tapHintKey").textContent = t.tapHintKey;
+      document.getElementById("tapSub").textContent = t.tapSub;
+      document.getElementById("resetTapBtn").textContent = t.resetTap;
+      document.getElementById("useBpmBtn").textContent = t.useBpm;
+      document.getElementById("addTitle").textContent = t.addTitle;
+      document.getElementById("addSub").textContent = t.addSub;
+      document.getElementById("lblName").textContent = t.lblName;
+      document.getElementById("trackName").placeholder = t.phName;
+      document.getElementById("lblBpm").textContent = t.lblBpm;
+      document.getElementById("lblKey").textContent = t.lblKey;
+      document.getElementById("lblNote").textContent = t.lblNote;
+      document.getElementById("trackNote").placeholder = t.phNote;
+      document.getElementById("submitBtn").textContent = t.submitBtn;
+      document.getElementById("exportBtn").textContent = t.exportBtn;
+      document.getElementById("clearBtn").textContent = t.clearBtn;
+      renderTracks();
+    }
+
+    document.getElementById("langToggle").addEventListener("click", () => {
+      applyLanguage(currentLang === "pt-BR" ? "en-US" : "pt-BR");
+    });
+
+    applyLanguage(currentLang);
+  </script>
+</body>
+</html>
